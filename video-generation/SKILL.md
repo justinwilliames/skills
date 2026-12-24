@@ -86,6 +86,17 @@ Use whatever video generation tool is available (Veo, Sora, Runway, Kling, Higgs
 - Draft vs final are different states, label honestly.
 - Nothing publishes/posts without the user's explicit go.
 
+## HyperFrames assembly / overlays
+
+HyperFrames (heygen-com/hyperframes, Apache-2.0) renders HTML/CSS/JS to MP4 deterministically. Use it for everything generation garbles: camera labels, timestamps, Live/watermark pills, captions, end cards, lower thirds, credits. Generate footage with the video model, add overlays with HyperFrames, composite with ffmpeg. Never ask the video model to render text overlays.
+
+- Install: `npm install --save-exact hyperframes` (pin a version), Node >=22.19, ffmpeg required. Local render needs no account or API key.
+- Init: `hyperframes init <name> --example blank --non-interactive --skip-skills --resolution square|portrait|landscape`
+- Render: `hyperframes render <project> -o out.mp4 -f 24 -q draft -w 1` (set HYPERFRAMES_BROWSER_PATH if Chrome is not found, TMPDIR to a roomy disk, HYPERFRAMES_NO_UPDATE_CHECK=1 to silence update checks).
+- Alpha overlays: `--format mov` (ProRes 4444) or webm, then ffmpeg overlay onto the generated clip.
+- Compositions: timed elements need `data-start` + duration + `class="clip"`, one paused GSAP timeline on `window.__timelines`, deterministic only (no Date.now/Math.random/network). Run `hyperframes check` after edits, snapshot frames and read them before rendering.
+- Prefer open-source local tools (ffmpeg, HyperFrames) over paid connectors for assembly.
+
 ## Prompt formula
 
 Per shot, in this order:
