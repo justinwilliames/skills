@@ -97,6 +97,26 @@ HyperFrames (heygen-com/hyperframes, Apache-2.0) renders HTML/CSS/JS to MP4 dete
 - Compositions: timed elements need `data-start` + duration + `class="clip"`, one paused GSAP timeline on `window.__timelines`, deterministic only (no Date.now/Math.random/network). Run `hyperframes check` after edits, snapshot frames and read them before rendering.
 - Prefer open-source local tools (ffmpeg, HyperFrames) over paid connectors for assembly.
 
+## Local bundle tools: captions, reference breakdown, assembly
+
+Open-source local tools cover the deterministic work around generation. No paid connectors, accounts or API keys needed. Pin versions and record licences/paths in a tools manifest; check it before quoting a version.
+
+### Captions: faster-whisper
+- Transcribe the finished cut (or voiceover) locally with faster-whisper, word timestamps on. First run may download the model; after that it runs offline and nothing leaves the machine.
+- Output SRT/VTT for sidecar captions, or timed words fed into a HyperFrames caption composition for burned-in captions. Burned-in for phone/family sharing, sidecar for YouTube/TV.
+- Verify: read the transcript against the audio, fix names and child speech by hand, check caption timing on frames. Whisper invents words over music/silence; drop hallucinated lines, never ship unchecked captions.
+- Family videos: large clean captions, high contrast, bottom safe area, no more than two lines. Captions are overlays, so HyperFrames renders them, never the video model.
+
+### Reference breakdown: yt-dlp
+- When the user drops a reference video link, pull it locally with yt-dlp for breakdown only: metadata, chapters, subtitles/transcript, and frames/contact sheet via ffmpeg. Study pacing, shot lengths, camera grammar, grade and caption style, then write findings into the storyboard/shot cards in your own words.
+- Reference only. Do not re-upload, repost or pass off downloaded footage as generated; copyright and platform terms still apply. Prefer subtitles/metadata/frames over full downloads where that answers the question; keep downloads in the project folder and delete them when the project closes.
+- yt-dlp needs no account for public videos. Never hand it the user's cookies or credentials; if a video needs login, ask for the file instead.
+
+### Assembly: ffmpeg + HyperFrames
+- ffmpeg is the mux/cut/grade layer: trim and concat generated clips in storyboard order, normalise fps/resolution/audio loudness, extract verification frames and contact sheets, composite HyperFrames alpha overlays (MOV/WebM) onto footage, burn or mux captions, final encode (H.264 MP4, faststart for phone sharing).
+- HyperFrames is the text/graphics layer (labels, timestamps, Live pills, captions, end cards). Division of labour: the model makes footage, HyperFrames makes text, ffmpeg joins and encodes. Never ask the model to render text, never hand-edit timestamps frame by frame.
+- Verify the assembled file, not the parts: ffprobe duration/streams, frame contact sheet read visually, captions checked on frames, audio listened to or transcript-checked, end state matches references. Label it a draft if any shot is missing or wrong.
+
 ## Prompt formula
 
 Per shot, in this order:
@@ -147,3 +167,19 @@ Avoid: eye-level default, dramatic low angles for kids, horror lighting, fast cu
 ## Feedback log gate
 
 Per project, log every user feedback point (storyboard, continuity payoff, no camera awareness, high cameras, one end wink). Check each new cut against all prior feedback before showing them. The user must not have to repeat feedback. Locked elements stay locked, rework only what he flags.
+
+## Storyboard + review gate
+- Before generating fix/remaining clips, run named review lenses: visual/camera, continuity/feedback-log, story beats. Independent first, group back, challenge, lock shot cards in the project folder.
+- After edit, same lenses review frame-by-frame against storyboard and feedback log before the user sees it. Fix findings first; name reviewers, catches, fixes in delivery. A generation limit blocking a fix means draft, list exactly what remains.
+- Every improvement/lesson from a project is written back into this skill same day.
+
+## Real security-camera references
+- If the user supplies real camera screenshots, they lock BOTH grade and camera positions. Copy the mounted position and view direction exactly; a shot from the opposite end is wrong even if the location matches, grade cannot fix orientation, regenerate.
+- Outdoors at night = infrared night vision: black and white, grain, high contrast, foliage glowing pale, fisheye edges, IR falloff, motion blur. No colour, no cinematic grading.
+- Indoors with lights on = colour surveillance: high corner wide, slight fisheye, flat exposure, mild grain/compression. Not cinematic, not eye-level, not shallow depth.
+- Overlay in edit, not generation: Live pill, camera-brand watermark, clean label/timestamp. Cover burned-in old labels before overlaying. Brighten IR grade so subjects read; check a contact sheet shot by shot.
+- Route story through real cameras for callbacks only where story stays clear, do not bloat.
+
+## Present/prop ownership continuity
+- Track who brought what: e.g. a character leaves only one wrapping style, other presents were already there. Audit every shot for stray wrong wrapping in hands, bags, vehicles; trim or regenerate offenders.
+- Stockings/containers must visibly change state on camera if filling is briefed: flat/empty at start, plumper at end, action shown not implied.
